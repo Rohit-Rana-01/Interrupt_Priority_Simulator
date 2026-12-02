@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interrupt Handling & Priority Simulator | COA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">CPU</span><div><strong>INTERRUPT LAB</strong><small>Computer Organization & Architecture</small></div></div>
+    <span class="tag">COA MINI PROJECT</span>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">INTERACTIVE LEARNING SIMULATOR</p>
+        <h1>Interrupt Handling &<br><em>Priority-Based</em> Simulator</h1>
+        <p class="intro">See how a processor pauses its main program, selects the highest-priority interrupt, executes its ISR and resumes execution.</p>
+        <div class="hero-meta"><span>● Conceptual CPU model</span><span>● Fixed-priority arbitration</span><span>● Step-by-step execution</span></div>
+      </div>
+      <div class="cpu-art" aria-label="CPU illustration"><div class="chip"><span>CPU</span><small>PROCESSOR</small></div><i class="pin p1"></i><i class="pin p2"></i><i class="pin p3"></i><i class="pin p4"></i></div>
+    </section>
+
+    <section class="status-grid">
+      <article class="status-card"><span class="label">CPU STATUS</span><strong id="cpuStatus" class="status-value running">RUNNING</strong><small id="cpuSub">Main program is executing</small></article>
+      <article class="status-card"><span class="label">PENDING REQUESTS</span><strong id="pendingCount" class="metric">0</strong><small>Waiting for CPU attention</small></article>
+      <article class="status-card"><span class="label">SERVICED</span><strong id="servicedCount" class="metric">0</strong><small>Interrupts completed</small></article>
+      <article class="status-card"><span class="label">CURRENT ISR</span><strong id="currentISR" class="metric current">—</strong><small>Selected interrupt routine</small></article>
+    </section>
+
+    <section class="layout">
+      <div class="main-column">
+        <article class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">01 / REQUEST GENERATOR</p><h2>Interrupt sources</h2></div><span class="soft-pill">Create a request</span></div>
+          <div class="form-grid">
+            <label>Interrupt source<select id="source"><option value="Timer">Timer</option><option value="Keyboard">Keyboard</option><option value="Disk / I/O">Disk / I/O</option><option value="Software">Software</option></select></label>
+            <label>Priority level<select id="priority"><option value="1">1 — High</option><option value="2" selected>2 — Medium</option><option value="3">3 — Low</option></select></label>
+            <button id="addBtn" class="btn btn-primary">＋ Add request</button>
+          </div>
+          <p class="hint">Smaller priority number means higher priority. All new requests are enabled by default.</p>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 / INTERRUPT CONTROLLER</p><h2>Pending interrupt queue</h2></div><span id="queueCount" class="count-pill">0 REQUESTS</span></div>
+          <div class="table-wrap"><table><thead><tr><th>INTERRUPT</th><th>PRIORITY</th><th>STATE</th><th>ELIGIBLE</th><th>ACTION</th></tr></thead><tbody id="requestRows"><tr class="empty-row"><td colspan="5">No requests yet. Add an interrupt to begin.</td></tr></tbody></table></div>
+          <div class="legend"><span><i class="dot high"></i> High priority</span><span><i class="dot medium"></i> Medium priority</span><span><i class="dot low"></i> Low priority</span></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">03 / CPU EXECUTION</p><h2>Interrupt handling sequence</h2></div><span id="stepCounter" class="soft-pill">READY</span></div>
+          <div class="flow" id="flow">
+            <div class="flow-step active" data-step="0"><b>1</b><span><strong>Main program</strong><small>CPU executes current task</small></span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step" data-step="1"><b>2</b><span><strong>Recognize request</strong><small>Check pending & eligibility</small></span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step" data-step="2"><b>3</b><span><strong>Save CPU context</strong><small>Preserve execution state</small></span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step" data-step="3"><b>4</b><span><strong>Execute ISR</strong><small>Service selected interrupt</small></span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step" data-step="4"><b>5</b><span><strong>Restore & resume</strong><small>Return to main program</small></span></div>
+          </div>
+          <div class="execution-note" id="executionNote"><span class="note-icon">ⓘ</span><span>Add requests, then select <b>Service next</b> to see the CPU handling process.</span></div>
+          <div class="controls"><button id="serviceBtn" class="btn btn-primary">Service next interrupt →</button><button id="runBtn" class="btn btn-dark">Run all</button><button id="resetBtn" class="btn btn-outline">Reset simulator</button></div>
+        </article>
+      </div>
+
+      <aside class="side-column">
+        <article class="panel cpu-panel">
+          <p class="eyebrow">LIVE CPU MODEL</p><h2>Processor state</h2>
+          <div class="cpu-screen"><div class="screen-top"><span>● SYSTEM ONLINE</span><span id="screenTime">READY</span></div><div class="screen-core"><div class="core-ring">CPU</div><div><strong id="screenState">RUNNING</strong><small id="screenTask">Main program</small></div></div><div class="screen-bottom"><span>PC <b>0x00A4</b></span><span>FLAGS <b>READY</b></span></div></div>
+          <div class="priority-key"><h3>Priority mapping</h3><div><span class="priority-num p-high">01</span><span><b>High</b><small>Serviced first</small></span></div><div><span class="priority-num p-med">02</span><span><b>Medium</b><small>Serviced second</small></span></div><div><span class="priority-num p-low">03</span><span><b>Low</b><small>Serviced last</small></span></div></div>
+        </article>
+        <article class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">04 / OUTPUT</p><h2>Execution history</h2></div><span id="historyCount" class="count-pill">0 EVENTS</span></div><ol id="history" class="history"><li class="history-empty">Execution events will appear here.</li></ol></article>
+        <article class="tip-card"><strong>COA concept</strong><p>An interrupt allows the CPU to respond to an event without continuously polling every device. After servicing the ISR, the saved context is restored so the main program can continue.</p></article>
+      </aside>
+    </section>
+    <footer><span>INTERRUPT HANDLING & PRIORITY-BASED INTERRUPT SIMULATOR</span><span>HTML · CSS · JAVASCRIPT</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
